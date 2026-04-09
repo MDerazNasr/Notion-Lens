@@ -5,14 +5,18 @@ import {
   isFullDatabase,
   isFullPage,
   isNotionClientError,
-  type DataSourceObjectResponse,
-  type DatabaseObjectResponse,
   type GetDataSourceResponse,
   type GetDatabaseResponse,
   type PageObjectResponse,
   type QueryDataSourceResponse,
 } from "@notionhq/client";
-import type { FilterParam, DatabaseRow, PropertySchema, RowPropertyValue, SortParam } from "../types/index.js";
+import type {
+  DatabaseRow,
+  FilterParam,
+  PropertySchema,
+  RowPropertyValue,
+  SortParam,
+} from "../types/index.js";
 import { mapDataSourceToPropertySchemas } from "./schema.js";
 
 const DEFAULT_MAX_ROWS = 200;
@@ -34,6 +38,12 @@ type NotionSdk = {
     }): Promise<QueryDataSourceResponse>;
     retrieve(args: { data_source_id: string }): Promise<GetDataSourceResponse>;
   };
+  pages: {
+    update(args: {
+      page_id: string;
+      properties: Record<string, unknown>;
+    }): Promise<PageObjectResponse>;
+  };
 };
 
 type NotionClientOptions = {
@@ -50,7 +60,6 @@ export class NotionClient {
 
   constructor(options: NotionClientOptions = {}) {
     const authToken = options.authToken ?? process.env.NOTION_TOKEN;
-    const maxRows = options.maxRows ?? DEFAULT_MAX_ROWS;
 
     if (!options.notion && !authToken) {
       throw new Error("Missing NOTION_TOKEN environment variable.");
@@ -58,12 +67,12 @@ export class NotionClient {
 
     this.notion =
       options.notion ??
-      new NotionSdkClient({
+      (new NotionSdkClient({
         ...(authToken ? { auth: authToken } : {}),
         notionVersion: DEFAULT_NOTION_VERSION,
         retry: false,
-      });
-    this.maxRows = maxRows;
+      }) as unknown as NotionSdk);
+    this.maxRows = options.maxRows ?? DEFAULT_MAX_ROWS;
     this.sleep = options.sleep ?? defaultSleep;
   }
 
@@ -118,6 +127,18 @@ export class NotionClient {
     }
 
     return mapDataSourceToPropertySchemas(response);
+  }
+
+  async updatePageProperties(
+    pageId: string,
+    properties: Record<string, Record<string, unknown>>,
+  ): Promise<PageObjectResponse> {
+    return this.withRateLimitRetry(() =>
+      this.notion.pages.update({
+        page_id: pageId,
+        properties,
+      }),
+    );
   }
 
   private async resolveDataSourceId(databaseId: string): Promise<string> {

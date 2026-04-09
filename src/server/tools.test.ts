@@ -9,7 +9,9 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createServer } from "./index.js";
+import { configureAppEnvironment } from "./handlers.js";
 import {
+  handleShowDatabase,
   loadUiHtml,
   NOTION_API_ORIGIN,
   renderMarkdownTable,
@@ -19,6 +21,19 @@ const tempDirs: string[] = [];
 
 afterEach(async () => {
   await Promise.all(tempDirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
+  configureAppEnvironment({
+    services: {
+      notionClient: {
+        queryDatabase: async () => [],
+        fetchSchema: async () => [],
+        updatePageProperties: async () => ({ id: "page_1" } as never),
+      },
+      schemaAnalyser: {
+        analyse: async () => [],
+      },
+    },
+    bootstrap: null,
+  });
 });
 
 describe("renderMarkdownTable", () => {
@@ -27,7 +42,7 @@ describe("renderMarkdownTable", () => {
 
     expect(markdown).toContain("Tasks database preview for `db_123`.");
     expect(markdown).toContain("Filters: none");
-    expect(markdown).toContain("| API refactor | In Progress | 2026-04-09 |");
+    expect(markdown).toContain("| API refactor | In Progress | 2026-04-10 |");
   });
 
   it("renders active filters when they are provided", () => {
@@ -62,6 +77,31 @@ describe("loadUiHtml", () => {
 
 describe("createServer", () => {
   it("registers the app tool and returns markdown fallback content", async () => {
+    configureAppEnvironment({
+      services: {
+        notionClient: {
+          queryDatabase: async () => [
+            {
+              id: "row_1",
+              url: "https://notion.so/row_1",
+              title: "API refactor",
+              createdTime: "2026-04-09T00:00:00.000Z",
+              lastEditedTime: "2026-04-09T00:00:00.000Z",
+              properties: {
+                Status: "In Progress",
+                "Due Date": { start: "2026-04-09", end: null, timeZone: null },
+              },
+              raw: {} as never,
+            },
+          ],
+          fetchSchema: async () => [],
+          updatePageProperties: async () => ({ id: "page_1" } as never),
+        },
+        schemaAnalyser: {
+          analyse: async () => [],
+        },
+      },
+    });
     const server = createServer();
     const client = new Client({
       name: "notion-lens-test-client",
@@ -99,6 +139,41 @@ describe("createServer", () => {
   });
 
   it("serves the registered UI resource", async () => {
+    configureAppEnvironment({
+      services: {
+        notionClient: {
+          queryDatabase: async () => [
+            {
+              id: "row_1",
+              url: "https://notion.so/row_1",
+              title: "API refactor",
+              createdTime: "2026-04-09T00:00:00.000Z",
+              lastEditedTime: "2026-04-09T00:00:00.000Z",
+              properties: {
+                Status: "In Progress",
+                "Due Date": { start: "2026-04-09", end: null, timeZone: null },
+              },
+              raw: {} as never,
+            },
+          ],
+          fetchSchema: async () => [
+            {
+              id: "title",
+              name: "Name",
+              type: "title",
+              description: null,
+            },
+          ],
+          updatePageProperties: async () => ({ id: "page_1" } as never),
+        },
+        schemaAnalyser: {
+          analyse: async () => [],
+        },
+      },
+    });
+    await handleShowDatabase({
+      database_id: "tasks_db",
+    });
     const server = createServer();
     const client = new Client({
       name: "notion-lens-test-client",
@@ -137,7 +212,46 @@ describe("createServer", () => {
     await Promise.all([client.close(), server.close()]);
   });
 
-  it("returns a placeholder success response for update_row", async () => {
+  it("returns a context summary for update_row", async () => {
+    configureAppEnvironment({
+      services: {
+        notionClient: {
+          queryDatabase: async () => [],
+          fetchSchema: async () => [],
+          updatePageProperties: async () => ({ id: "page_1" } as never),
+        },
+        schemaAnalyser: {
+          analyse: async () => [],
+        },
+      },
+      bootstrap: {
+        databaseId: "tasks_db",
+        notionUrl: "https://www.notion.so/tasksdb",
+        rows: [
+          {
+            id: "row_123",
+            url: "https://notion.so/row_123",
+            title: "API refactor",
+            createdTime: "2026-04-09T00:00:00.000Z",
+            lastEditedTime: "2026-04-09T00:00:00.000Z",
+            properties: {
+              Status: "In Progress",
+            },
+            raw: {} as never,
+          },
+        ],
+        schema: [
+          {
+            id: "status",
+            name: "Status",
+            type: "status",
+            description: null,
+          },
+        ],
+        editorConfigs: [],
+        truncated: false,
+      },
+    });
     const server = createServer();
     const client = new Client({
       name: "notion-lens-test-client",
@@ -156,6 +270,8 @@ describe("createServer", () => {
         database_id: "tasks_db",
         row_id: "row_123",
         property_id: "status",
+        previous_value: "In Progress",
+        view_row_count: 1,
         value: "Done",
       },
     }, CompatibilityCallToolResultSchema)) as CallToolResult;
@@ -163,7 +279,7 @@ describe("createServer", () => {
 
     expect(firstContent?.type).toBe("text");
     expect(firstContent?.type === "text" ? firstContent.text : "").toContain(
-      "Queued update for row `row_123` property `status` in database `tasks_db`.",
+      "User updated Status on API refactor from In Progress to Done. Database now has 1 rows matching current filters.",
     );
 
     await Promise.all([client.close(), server.close()]);

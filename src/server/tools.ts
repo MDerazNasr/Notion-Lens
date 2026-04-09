@@ -22,6 +22,8 @@ const updateRowInputSchema = {
   database_id: z.string().min(1),
   row_id: z.string().min(1),
   property_id: z.string().min(1),
+  previous_value: z.unknown().optional(),
+  view_row_count: z.number().int().nonnegative().optional(),
   value: z.unknown(),
 };
 

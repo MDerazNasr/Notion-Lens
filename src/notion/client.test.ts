@@ -16,26 +16,9 @@ function createApiError(code: APIErrorCode, status: number, message: string) {
 
 describe("NotionClient", () => {
   it("paginates query results until all rows are collected", async () => {
-    const notion = {
+    const notion = createNotionStub({
       databases: {
-        retrieve: vi.fn().mockResolvedValue({
-          object: "database",
-          id: "db_123",
-          title: [],
-          description: [],
-          parent: { type: "page_id", page_id: "page_1" },
-          is_inline: false,
-          in_trash: false,
-          archived: false,
-          is_locked: false,
-          created_time: "2026-04-08T00:00:00.000Z",
-          last_edited_time: "2026-04-08T00:00:00.000Z",
-          data_sources: [{ id: "ds_123", name: "Tasks" }],
-          icon: null,
-          cover: null,
-          url: "https://notion.so/db_123",
-          public_url: null,
-        }),
+        retrieve: vi.fn().mockResolvedValue(createDatabase("ds_123")),
       },
       dataSources: {
         query: vi
@@ -56,9 +39,8 @@ describe("NotionClient", () => {
             next_cursor: null,
             results: [createPage("page_3", "Task three")],
           }),
-        retrieve: vi.fn(),
       },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -70,22 +52,17 @@ describe("NotionClient", () => {
     expect(rows.map((row) => row.title)).toEqual(["Task one", "Task two", "Task three"]);
     expect(notion.dataSources.query).toHaveBeenNthCalledWith(1, {
       data_source_id: "ds_123",
-      filter: undefined,
-      sorts: undefined,
-      start_cursor: undefined,
       page_size: 100,
     });
     expect(notion.dataSources.query).toHaveBeenNthCalledWith(2, {
       data_source_id: "ds_123",
-      filter: undefined,
-      sorts: undefined,
       start_cursor: "cursor_2",
       page_size: 100,
     });
   });
 
   it("stops collecting rows at MAX_ROWS", async () => {
-    const notion = {
+    const notion = createNotionStub({
       databases: {
         retrieve: vi.fn().mockResolvedValue(createDatabase("ds_123")),
       },
@@ -102,9 +79,8 @@ describe("NotionClient", () => {
             createPage("page_3", "Task three"),
           ],
         }),
-        retrieve: vi.fn(),
       },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -120,12 +96,11 @@ describe("NotionClient", () => {
   });
 
   it("returns typed property schemas", async () => {
-    const notion = {
+    const notion = createNotionStub({
       databases: {
         retrieve: vi.fn().mockResolvedValue(createDatabase("ds_123")),
       },
       dataSources: {
-        query: vi.fn(),
         retrieve: vi.fn().mockResolvedValue({
           object: "data_source",
           id: "ds_123",
@@ -154,9 +129,7 @@ describe("NotionClient", () => {
               description: null,
               type: "status",
               status: {
-                options: [
-                  { id: "done", name: "Done", color: "green", description: null },
-                ],
+                options: [{ id: "done", name: "Done", color: "green", description: null }],
                 groups: [
                   {
                     id: "complete",
@@ -174,7 +147,7 @@ describe("NotionClient", () => {
           public_url: null,
         }),
       },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -194,9 +167,7 @@ describe("NotionClient", () => {
         name: "Status",
         type: "status",
         description: null,
-        options: [
-          { id: "done", name: "Done", color: "green", description: null },
-        ],
+        options: [{ id: "done", name: "Done", color: "green", description: null }],
         groups: [
           {
             id: "complete",
@@ -210,17 +181,13 @@ describe("NotionClient", () => {
   });
 
   it("maps authentication errors to a readable message", async () => {
-    const notion = {
+    const notion = createNotionStub({
       databases: {
         retrieve: vi.fn().mockRejectedValue(
           createApiError(APIErrorCode.Unauthorized, 401, "unauthorized"),
         ),
       },
-      dataSources: {
-        query: vi.fn(),
-        retrieve: vi.fn(),
-      },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -232,17 +199,13 @@ describe("NotionClient", () => {
   });
 
   it("maps missing databases to a readable message", async () => {
-    const notion = {
+    const notion = createNotionStub({
       databases: {
         retrieve: vi.fn().mockRejectedValue(
           createApiError(APIErrorCode.ObjectNotFound, 404, "not found"),
         ),
       },
-      dataSources: {
-        query: vi.fn(),
-        retrieve: vi.fn(),
-      },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -255,16 +218,12 @@ describe("NotionClient", () => {
 
   it("retries rate limits up to three times before succeeding", async () => {
     const sleep = vi.fn().mockResolvedValue(undefined);
-    const notion = {
+    const notion = createNotionStub({
       databases: {
         retrieve: vi
           .fn()
-          .mockRejectedValueOnce(
-            createApiError(APIErrorCode.RateLimited, 429, "slow down"),
-          )
-          .mockRejectedValueOnce(
-            createApiError(APIErrorCode.RateLimited, 429, "slow down"),
-          )
+          .mockRejectedValueOnce(createApiError(APIErrorCode.RateLimited, 429, "slow down"))
+          .mockRejectedValueOnce(createApiError(APIErrorCode.RateLimited, 429, "slow down"))
           .mockResolvedValue(createDatabase("ds_123")),
       },
       dataSources: {
@@ -276,9 +235,8 @@ describe("NotionClient", () => {
           next_cursor: null,
           results: [],
         }),
-        retrieve: vi.fn(),
       },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -295,19 +253,13 @@ describe("NotionClient", () => {
 
   it("stops retrying after the third rate limit backoff", async () => {
     const sleep = vi.fn().mockResolvedValue(undefined);
-    const notion = {
+    const notion = createNotionStub({
       databases: {
-        retrieve: vi
-          .fn()
-          .mockRejectedValue(
-            createApiError(APIErrorCode.RateLimited, 429, "slow down"),
-          ),
+        retrieve: vi.fn().mockRejectedValue(
+          createApiError(APIErrorCode.RateLimited, 429, "slow down"),
+        ),
       },
-      dataSources: {
-        query: vi.fn(),
-        retrieve: vi.fn(),
-      },
-    };
+    });
     const client = new NotionClient({
       notion,
       authToken: "token",
@@ -320,7 +272,60 @@ describe("NotionClient", () => {
     expect(notion.databases.retrieve).toHaveBeenCalledTimes(4);
     expect(sleep).toHaveBeenCalledTimes(3);
   });
+
+  it("updates page properties through the pages api", async () => {
+    const notion = createNotionStub({
+      pages: {
+        update: vi.fn().mockResolvedValue(createPage("page_1", "Task one")),
+      },
+    });
+    const client = new NotionClient({
+      notion,
+      authToken: "token",
+    });
+
+    const page = await client.updatePageProperties("page_1", {
+      status: {
+        status: { name: "Done" },
+      },
+    });
+
+    expect(page.id).toBe("page_1");
+    expect(notion.pages.update).toHaveBeenCalledWith({
+      page_id: "page_1",
+      properties: {
+        status: {
+          status: { name: "Done" },
+        },
+      },
+    });
+  });
 });
+
+function createNotionStub(overrides: {
+  databases?: { retrieve?: ReturnType<typeof vi.fn> };
+  dataSources?: {
+    query?: ReturnType<typeof vi.fn>;
+    retrieve?: ReturnType<typeof vi.fn>;
+  };
+  pages?: { update?: ReturnType<typeof vi.fn> };
+} = {}) {
+  return {
+    databases: {
+      retrieve: vi.fn().mockResolvedValue(createDatabase("ds_123")),
+      ...overrides.databases,
+    },
+    dataSources: {
+      query: vi.fn(),
+      retrieve: vi.fn(),
+      ...overrides.dataSources,
+    },
+    pages: {
+      update: vi.fn(),
+      ...overrides.pages,
+    },
+  } as any;
+}
 
 function createDatabase(dataSourceId: string) {
   return {
