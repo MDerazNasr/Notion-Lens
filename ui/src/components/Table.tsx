@@ -1,12 +1,23 @@
 import type { DatabaseRow, PropertySchema } from "../../../src/types/index.js";
-import type { SortState } from "../types.js";
+import type { EditingCell, SortState } from "../types.js";
 import { SortHeader } from "./SortHeader.js";
+import { TableRow } from "./TableRow.js";
 
 type TableProps = {
   rows: DatabaseRow[];
   schema: PropertySchema[];
   sort: SortState;
+  editingCell: EditingCell;
+  savedRowId: string | null;
+  errorCell: EditingCell;
   onToggleSort: (propertyName: string) => void;
+  onStartEditing: (rowId: string, propertyName: string) => void;
+  onCancelEditing: () => void;
+  onCommitEdit: (
+    rowId: string,
+    propertyName: string,
+    nextValue: DatabaseRow["properties"][string],
+  ) => Promise<void>;
   isLoading?: boolean;
 };
 
@@ -14,7 +25,13 @@ export function Table({
   rows,
   schema,
   sort,
+  editingCell,
+  savedRowId,
+  errorCell,
   onToggleSort,
+  onStartEditing,
+  onCancelEditing,
+  onCommitEdit,
   isLoading = false,
 }: TableProps) {
   if (isLoading) {
@@ -68,53 +85,20 @@ export function Table({
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id}>
-              <td className="table-cell table-cell--title">{row.title}</td>
-              {visibleSchema.map((property) => (
-                <td className="table-cell" key={`${row.id}-${property.id}`}>
-                  {formatCellValue(row.properties[property.name])}
-                </td>
-              ))}
-            </tr>
+            <TableRow
+              key={row.id}
+              row={row}
+              schema={schema}
+              editingCell={editingCell}
+              saved={savedRowId === row.id}
+              errorCell={errorCell}
+              onStartEditing={onStartEditing}
+              onCancelEditing={onCancelEditing}
+              onCommitEdit={onCommitEdit}
+            />
           ))}
         </tbody>
       </table>
     </div>
   );
-}
-
-function formatCellValue(value: DatabaseRow["properties"][string]) {
-  if (typeof value === "string" || typeof value === "number") {
-    return String(value);
-  }
-
-  if (typeof value === "boolean") {
-    return value ? "Yes" : "No";
-  }
-
-  if (Array.isArray(value)) {
-    return value.join(", ");
-  }
-
-  if (value && typeof value === "object" && "start" in value) {
-    return value.start ?? "";
-  }
-
-  if (value && typeof value === "object" && "type" in value) {
-    if (Array.isArray(value.value)) {
-      return value.value
-        .map((item) =>
-          typeof item === "string"
-            ? item
-            : item && typeof item === "object" && "name" in item
-              ? String(item.name)
-              : "",
-        )
-        .join(", ");
-    }
-
-    return JSON.stringify(value.value);
-  }
-
-  return "";
 }

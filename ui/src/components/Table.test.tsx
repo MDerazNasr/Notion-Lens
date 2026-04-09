@@ -40,7 +40,13 @@ describe("Table", () => {
         rows={[]}
         schema={schema}
         sort={null}
+        editingCell={null}
+        savedRowId={null}
+        errorCell={null}
         onToggleSort={vi.fn()}
+        onStartEditing={vi.fn()}
+        onCancelEditing={vi.fn()}
+        onCommitEdit={vi.fn().mockResolvedValue(undefined)}
       />,
     );
 
@@ -53,7 +59,13 @@ describe("Table", () => {
         rows={[]}
         schema={schema}
         sort={null}
+        editingCell={null}
+        savedRowId={null}
+        errorCell={null}
         onToggleSort={vi.fn()}
+        onStartEditing={vi.fn()}
+        onCancelEditing={vi.fn()}
+        onCommitEdit={vi.fn().mockResolvedValue(undefined)}
         isLoading
       />,
     );
@@ -67,7 +79,13 @@ describe("Table", () => {
         rows={rows}
         schema={schema}
         sort={null}
+        editingCell={null}
+        savedRowId={null}
+        errorCell={null}
         onToggleSort={vi.fn()}
+        onStartEditing={vi.fn()}
+        onCancelEditing={vi.fn()}
+        onCommitEdit={vi.fn().mockResolvedValue(undefined)}
       />,
     );
 

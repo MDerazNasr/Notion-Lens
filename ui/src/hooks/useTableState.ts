@@ -1,19 +1,31 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DatabaseRow } from "../../../src/types/index.js";
-import type { SortState, TableState } from "../types.js";
+import type { EditingCell, SortState, TableState } from "../types.js";
 
 export function useTableState(initialRows: DatabaseRow[]): TableState {
+  const [localRows, setLocalRows] = useState(initialRows);
   const [sort, setSortState] = useState<SortState>(null);
   const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const [editingCell, setEditingCell] = useState<EditingCell>(null);
+  const [savedRowId, setSavedRowId] = useState<string | null>(null);
+  const [errorCell, setErrorCell] = useState<EditingCell>(null);
   const rows = useMemo(
-    () => sortRows(filterRows(initialRows, filters), sort),
-    [filters, initialRows, sort],
+    () => sortRows(filterRows(localRows, filters), sort),
+    [filters, localRows, sort],
   );
+
+  useEffect(() => {
+    setLocalRows(initialRows);
+  }, [initialRows]);
 
   return {
     rows,
     sort,
     filters,
+    editingCell,
+    selectedRows: [],
+    savedRowId,
+    errorCell,
     setSort(propertyName: string) {
       setSortState((currentSort) => getNextSortState(currentSort, propertyName));
     },
@@ -29,6 +41,72 @@ export function useTableState(initialRows: DatabaseRow[]): TableState {
         delete nextFilters[propertyName];
         return nextFilters;
       });
+    },
+    startEditing(rowId: string, propertyName: string) {
+      setEditingCell({ rowId, propertyName });
+    },
+    cancelEditing() {
+      setEditingCell(null);
+    },
+    async commitEdit(rowId, propertyName, nextValue, onCommit) {
+      const row = localRows.find((entry) => entry.id === rowId);
+      const previousValue = row?.properties[propertyName];
+
+      if (!row || previousValue === undefined) {
+        setEditingCell(null);
+        return;
+      }
+
+      setEditingCell(null);
+      setErrorCell(null);
+      setLocalRows((currentRows) =>
+        currentRows.map((entry) =>
+          entry.id === rowId
+            ? {
+                ...entry,
+                properties: {
+                  ...entry.properties,
+                  [propertyName]: nextValue,
+                },
+              }
+            : entry,
+        ),
+      );
+
+      try {
+        await onCommit({
+          rowId,
+          propertyName,
+          previousValue,
+          nextValue,
+        });
+        setSavedRowId(rowId);
+        setTimeout(() => {
+          setSavedRowId((current) => (current === rowId ? null : current));
+        }, 300);
+      } catch {
+        setLocalRows((currentRows) =>
+          currentRows.map((entry) =>
+            entry.id === rowId
+              ? {
+                  ...entry,
+                  properties: {
+                    ...entry.properties,
+                    [propertyName]: previousValue,
+                  },
+                }
+              : entry,
+          ),
+        );
+        setErrorCell({ rowId, propertyName });
+        setTimeout(() => {
+          setErrorCell((current) =>
+            current?.rowId === rowId && current.propertyName === propertyName
+              ? null
+              : current,
+          );
+        }, 500);
+      }
     },
   };
 }

@@ -4,6 +4,7 @@ import { App } from "./App.js";
 import "./styles/tokens.css";
 import "./styles/table.css";
 import "./styles/chips.css";
+import "./styles/editors.css";
 import "./styles/animations.css";
 import type { UiBootstrapData } from "./types.js";
 
@@ -28,6 +29,7 @@ ReactDOM.createRoot(rootElement).render(
 
 function createFallbackBootstrap(): UiBootstrapData {
   return {
+    databaseId: "demo-database",
     schema: [
       {
         id: "title",
@@ -40,6 +42,12 @@ function createFallbackBootstrap(): UiBootstrapData {
         name: "Status",
         type: "status",
         description: null,
+        options: [
+          { id: "done", name: "Done", color: "#1f7a4a", description: null },
+          { id: "progress", name: "In Progress", color: "#977422", description: null },
+          { id: "none", name: "Not Started", color: "#787774", description: null },
+        ],
+        groups: [],
       },
       {
         id: "due_date",

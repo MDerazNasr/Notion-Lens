@@ -1,0 +1,73 @@
+.table-row--saved {
+  background: var(--save-flash);
+  transition: background-color 300ms linear;
+}
+
+.table-cell--editable {
+  cursor: pointer;
+}
+
+.table-cell--readonly {
+  cursor: not-allowed;
+}
+
+.table-cell--error {
+  background: var(--error-flash);
+  transition: background-color 500ms linear;
+}
+
+.cell-editor {
+  width: 100%;
+}
+
+.cell-editor__input {
+  width: 100%;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 3px;
+  box-shadow: 0 0 0 2px var(--notion-blue);
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface);
+  outline: none;
+  height: 28px;
+}
+
+.status-editor {
+  display: flex;
+  gap: 6px;
+}
+
+.status-pill {
+  border: 0;
+  border-radius: 3px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.status-pill--done {
+  background: var(--status-done-bg);
+  color: var(--status-done-text);
+}
+
+.status-pill--progress {
+  background: var(--status-progress-bg);
+  color: var(--status-progress-text);
+}
+
+.status-pill--none {
+  background: var(--status-none-bg);
+  color: var(--status-none-text);
+}
+
+.checkbox-editor {
+  display: inline-flex;
+  align-items: center;
+}
+
+.checkbox-editor__input {
+  width: 16px;
+  height: 16px;
+}
