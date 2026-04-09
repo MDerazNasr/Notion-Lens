@@ -1,3 +1,5 @@
 build/
 node_modules/
 .context/
+__pycache__/
+*.pyc
