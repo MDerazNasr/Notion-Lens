@@ -1,0 +1,31 @@
+:root {
+  --surface: #ffffff;
+  --surface-hover: #f7f6f5;
+  --surface-active: #eeeeec;
+  --border: #e3e2e0;
+  --text-primary: #37352f;
+  --text-muted: #9b9a97;
+  --notion-blue: #2383e2;
+  --notion-blue-light: #e8f3fd;
+  --status-done-bg: #d3f5e3;
+  --status-done-text: #1f7a4a;
+  --status-progress-bg: #fdecc8;
+  --status-progress-text: #977422;
+  --status-none-bg: #f1f1ef;
+  --status-none-text: #787774;
+  --save-flash: #f0fdf4;
+  --error-flash: #fef2f2;
+  color-scheme: light;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+#app {
+  width: 100%;
+}

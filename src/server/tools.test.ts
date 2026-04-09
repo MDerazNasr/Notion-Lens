@@ -131,7 +131,7 @@ describe("createServer", () => {
 
     expect(firstContent?.mimeType).toBe("text/html;profile=mcp-app");
     expect(firstContent && "text" in firstContent ? firstContent.text : "").toContain(
-      "Notion Lens table shell",
+      "<div id=\"app\"></div>",
     );
 
     await Promise.all([client.close(), server.close()]);

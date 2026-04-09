@@ -1,0 +1,101 @@
+import React from "react";
+import ReactDOM from "react-dom/client";
+import { App } from "./App.js";
+import "./styles/tokens.css";
+import "./styles/table.css";
+import "./styles/animations.css";
+import type { UiBootstrapData } from "./types.js";
+
+declare global {
+  interface Window {
+    __NOTION_LENS_BOOTSTRAP__?: UiBootstrapData;
+  }
+}
+
+const bootstrap = window.__NOTION_LENS_BOOTSTRAP__ ?? createFallbackBootstrap();
+const rootElement = document.getElementById("app");
+
+if (!rootElement) {
+  throw new Error("Missing #app root element.");
+}
+
+ReactDOM.createRoot(rootElement).render(
+  <React.StrictMode>
+    <App bootstrap={bootstrap} />
+  </React.StrictMode>,
+);
+
+function createFallbackBootstrap(): UiBootstrapData {
+  return {
+    schema: [
+      {
+        id: "title",
+        name: "Name",
+        type: "title",
+        description: null,
+      },
+      {
+        id: "status",
+        name: "Status",
+        type: "status",
+        description: null,
+      },
+      {
+        id: "due_date",
+        name: "Due Date",
+        type: "date",
+        description: null,
+      },
+    ],
+    rows: [
+      {
+        id: "row_1",
+        url: "https://notion.so/row_1",
+        title: "API refactor",
+        createdTime: "2026-04-09T00:00:00.000Z",
+        lastEditedTime: "2026-04-09T00:00:00.000Z",
+        properties: {
+          Status: "In Progress",
+          "Due Date": {
+            start: "2026-04-10",
+            end: null,
+            timeZone: null,
+          },
+        },
+        raw: {} as never,
+      },
+      {
+        id: "row_2",
+        url: "https://notion.so/row_2",
+        title: "Landing page polish",
+        createdTime: "2026-04-09T00:00:00.000Z",
+        lastEditedTime: "2026-04-09T00:00:00.000Z",
+        properties: {
+          Status: "Not Started",
+          "Due Date": {
+            start: "2026-04-12",
+            end: null,
+            timeZone: null,
+          },
+        },
+        raw: {} as never,
+      },
+      {
+        id: "row_3",
+        url: "https://notion.so/row_3",
+        title: "Release notes",
+        createdTime: "2026-04-09T00:00:00.000Z",
+        lastEditedTime: "2026-04-09T00:00:00.000Z",
+        properties: {
+          Status: "Done",
+          "Due Date": {
+            start: "2026-04-05",
+            end: null,
+            timeZone: null,
+          },
+        },
+        raw: {} as never,
+      },
+    ],
+  };
+}
