@@ -17,5 +17,8 @@ export type UiBootstrapData = {
 export type TableState = {
   rows: DatabaseRow[];
   sort: SortState;
+  filters: Record<string, string[]>;
   setSort: (propertyName: string) => void;
+  setFilter: (propertyName: string, values: string[]) => void;
+  clearFilter: (propertyName: string) => void;
 };

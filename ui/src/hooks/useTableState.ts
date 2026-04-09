@@ -4,13 +4,31 @@ import type { SortState, TableState } from "../types.js";
 
 export function useTableState(initialRows: DatabaseRow[]): TableState {
   const [sort, setSortState] = useState<SortState>(null);
-  const rows = useMemo(() => sortRows(initialRows, sort), [initialRows, sort]);
+  const [filters, setFilters] = useState<Record<string, string[]>>({});
+  const rows = useMemo(
+    () => sortRows(filterRows(initialRows, filters), sort),
+    [filters, initialRows, sort],
+  );
 
   return {
     rows,
     sort,
+    filters,
     setSort(propertyName: string) {
       setSortState((currentSort) => getNextSortState(currentSort, propertyName));
+    },
+    setFilter(propertyName: string, values: string[]) {
+      setFilters((currentFilters) => ({
+        ...currentFilters,
+        [propertyName]: values,
+      }));
+    },
+    clearFilter(propertyName: string) {
+      setFilters((currentFilters) => {
+        const nextFilters = { ...currentFilters };
+        delete nextFilters[propertyName];
+        return nextFilters;
+      });
     },
   };
 }
@@ -34,6 +52,23 @@ export function getNextSortState(
   }
 
   return null;
+}
+
+export function filterRows(
+  rows: DatabaseRow[],
+  filters: Record<string, string[]>,
+): DatabaseRow[] {
+  const entries = Object.entries(filters).filter(([, values]) => values.length > 0);
+
+  if (entries.length === 0) {
+    return rows;
+  }
+
+  return rows.filter((row) =>
+    entries.every(([propertyName, values]) =>
+      doesRowMatchFilter(row.properties[propertyName], values),
+    ),
+  );
 }
 
 function sortRows(rows: DatabaseRow[], sort: SortState): DatabaseRow[] {
@@ -81,4 +116,19 @@ function stringifySortValue(row: DatabaseRow, propertyName: string): string {
   }
 
   return "";
+}
+
+function doesRowMatchFilter(
+  value: DatabaseRow["properties"][string],
+  values: string[],
+): boolean {
+  if (typeof value === "string") {
+    return values.includes(value);
+  }
+
+  if (Array.isArray(value)) {
+    return value.some((entry) => values.includes(entry));
+  }
+
+  return false;
 }

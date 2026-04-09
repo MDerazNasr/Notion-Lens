@@ -1,3 +1,4 @@
+import { FilterBar } from "./components/FilterBar.js";
 import { Table } from "./components/Table.js";
 import { useTableState } from "./hooks/useTableState.js";
 import type { UiBootstrapData } from "./types.js";
@@ -11,6 +12,12 @@ export function App({ bootstrap }: AppProps) {
 
   return (
     <main className="app-shell">
+      <FilterBar
+        schema={bootstrap.schema}
+        filters={tableState.filters}
+        onFilterChange={tableState.setFilter}
+        onFilterClear={tableState.clearFilter}
+      />
       <Table
         rows={tableState.rows}
         schema={bootstrap.schema}

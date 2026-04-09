@@ -3,6 +3,7 @@ import ReactDOM from "react-dom/client";
 import { App } from "./App.js";
 import "./styles/tokens.css";
 import "./styles/table.css";
+import "./styles/chips.css";
 import "./styles/animations.css";
 import type { UiBootstrapData } from "./types.js";
 
