@@ -19,4 +19,19 @@ describe("useMCPBridge", () => {
       },
     });
   });
+
+  it("treats model context updates as a no op when no host bridge exists", async () => {
+    const { result } = renderHook(() => useMCPBridge());
+
+    await expect(
+      result.current.updateModelContext({
+        content: [
+          {
+            type: "text",
+            text: "User updated Status on API refactor from In Progress to Done.",
+          },
+        ],
+      }),
+    ).resolves.toBeUndefined();
+  });
 });

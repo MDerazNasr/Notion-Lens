@@ -19,6 +19,11 @@ type TableProps = {
     nextValue: DatabaseRow["properties"][string],
   ) => Promise<void>;
   isLoading?: boolean;
+  emptyState: {
+    message: string;
+    ctaHref?: string;
+    ctaLabel?: string;
+  };
 };
 
 export function Table({
@@ -33,6 +38,7 @@ export function Table({
   onCancelEditing,
   onCommitEdit,
   isLoading = false,
+  emptyState,
 }: TableProps) {
   if (isLoading) {
     return (
@@ -53,7 +59,19 @@ export function Table({
   if (rows.length === 0) {
     return (
       <div className="table-shell table-shell--empty">
-        <p className="table-empty">No results match your filters.</p>
+        <div className="table-empty-state">
+          <p className="table-empty">{emptyState.message}</p>
+          {emptyState.ctaHref && emptyState.ctaLabel ? (
+            <a
+              className="table-empty__link"
+              href={emptyState.ctaHref}
+              rel="noreferrer"
+              target="_blank"
+            >
+              {emptyState.ctaLabel}
+            </a>
+          ) : null}
+        </div>
       </div>
     );
   }

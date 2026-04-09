@@ -2,6 +2,21 @@
   padding: 0;
 }
 
+.app-error {
+  margin: 24px;
+  color: var(--text-primary);
+  font-size: 14px;
+}
+
+.table-banner {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 13px;
+  font-weight: 500;
+}
+
 .table-shell {
   width: 100%;
   max-height: 480px;
@@ -14,6 +29,12 @@
   min-height: 160px;
   display: grid;
   place-items: center;
+}
+
+.table-empty-state {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
 }
 
 .table-grid {
@@ -68,6 +89,17 @@
   text-align: center;
 }
 
+.table-empty__link {
+  color: var(--notion-blue);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.table-empty__link:hover {
+  text-decoration: underline;
+}
+
 .sort-header {
   display: inline-flex;
   align-items: center;
@@ -116,9 +148,9 @@
   border-radius: 3px;
   background: linear-gradient(
     90deg,
-    #f7f6f5 25%,
-    #eeeeec 50%,
-    #f7f6f5 75%
+    var(--surface-hover) 25%,
+    var(--surface-active) 50%,
+    var(--surface-hover) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite linear;

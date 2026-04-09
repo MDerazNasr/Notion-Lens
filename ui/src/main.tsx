@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App.js";
+import { ErrorBoundary } from "./components/ErrorBoundary.js";
 import "./styles/tokens.css";
 import "./styles/table.css";
 import "./styles/chips.css";
@@ -23,13 +24,16 @@ if (!rootElement) {
 
 ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <App bootstrap={bootstrap} />
+    <ErrorBoundary>
+      <App bootstrap={bootstrap} />
+    </ErrorBoundary>
   </React.StrictMode>,
 );
 
 function createFallbackBootstrap(): UiBootstrapData {
   return {
     databaseId: "demo-database",
+    notionUrl: "https://www.notion.so/demodatabase",
     schema: [
       {
         id: "title",
@@ -106,5 +110,6 @@ function createFallbackBootstrap(): UiBootstrapData {
         raw: {} as never,
       },
     ],
+    truncated: false,
   };
 }

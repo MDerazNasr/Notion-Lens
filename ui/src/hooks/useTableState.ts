@@ -57,21 +57,22 @@ export function useTableState(initialRows: DatabaseRow[]): TableState {
         return;
       }
 
+      const nextRows = localRows.map((entry) =>
+        entry.id === rowId
+          ? {
+              ...entry,
+              properties: {
+                ...entry.properties,
+                [propertyName]: nextValue,
+              },
+            }
+          : entry,
+      );
+      const nextViewRowCount = filterRows(nextRows, filters).length;
+
       setEditingCell(null);
       setErrorCell(null);
-      setLocalRows((currentRows) =>
-        currentRows.map((entry) =>
-          entry.id === rowId
-            ? {
-                ...entry,
-                properties: {
-                  ...entry.properties,
-                  [propertyName]: nextValue,
-                },
-              }
-            : entry,
-        ),
-      );
+      setLocalRows(nextRows);
 
       try {
         await onCommit({
@@ -79,6 +80,7 @@ export function useTableState(initialRows: DatabaseRow[]): TableState {
           propertyName,
           previousValue,
           nextValue,
+          viewRowCount: nextViewRowCount,
         });
         setSavedRowId(rowId);
         setTimeout(() => {

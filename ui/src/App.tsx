@@ -2,6 +2,7 @@ import { FilterBar } from "./components/FilterBar.js";
 import { Table } from "./components/Table.js";
 import { useMCPBridge } from "./hooks/useMCPBridge.js";
 import { useTableState } from "./hooks/useTableState.js";
+import { useTheme } from "./hooks/useTheme.js";
 import type { UiBootstrapData } from "./types.js";
 
 type AppProps = {
@@ -11,9 +12,17 @@ type AppProps = {
 export function App({ bootstrap }: AppProps) {
   const tableState = useTableState(bootstrap.rows);
   const bridge = useMCPBridge();
+  useTheme(bridge.hostContext);
+  const hasActiveFilters = Object.values(tableState.filters).some((values) => values.length > 0);
+  const isEmptyDatabase = bootstrap.rows.length === 0 && !hasActiveFilters;
 
   return (
     <main className="app-shell">
+      {bootstrap.truncated ? (
+        <div className="table-banner" role="status">
+          Showing first 200 rows. Use a filter to narrow results.
+        </div>
+      ) : null}
       <FilterBar
         schema={bootstrap.schema}
         filters={tableState.filters}
@@ -31,20 +40,95 @@ export function App({ bootstrap }: AppProps) {
         onStartEditing={tableState.startEditing}
         onCancelEditing={tableState.cancelEditing}
         onCommitEdit={(rowId, propertyName, nextValue) =>
-          tableState.commitEdit(rowId, propertyName, nextValue, async ({ nextValue, previousValue }) => {
-            const property = bootstrap.schema.find((entry) => entry.name === propertyName);
+          tableState.commitEdit(
+            rowId,
+            propertyName,
+            nextValue,
+            async ({ nextValue, previousValue, viewRowCount }) => {
+              const property = bootstrap.schema.find((entry) => entry.name === propertyName);
+              const result = await bridge.callServerTool("update_row", {
+                database_id: bootstrap.databaseId ?? "demo-database",
+                row_id: rowId,
+                property_id: property?.id ?? propertyName,
+                previous_value: previousValue,
+                view_row_count: viewRowCount,
+                value: nextValue,
+              });
+              const contextSummary = readContextSummary(result);
 
-            await bridge.callServerTool("update_row", {
-              database_id: bootstrap.databaseId ?? "demo-database",
-              row_id: rowId,
-              property_id: property?.id ?? propertyName,
-              previous_value: previousValue,
-              value: nextValue,
-            });
-          })
+              if (contextSummary) {
+                try {
+                  await bridge.updateModelContext({
+                    content: [
+                      {
+                        type: "text",
+                        text: contextSummary,
+                      },
+                    ],
+                    structuredContent: {
+                      contextSummary,
+                    },
+                  });
+                } catch {}
+              }
+            },
+          )
         }
         isLoading={bootstrap.isLoading}
+        emptyState={
+          isEmptyDatabase
+            ? {
+                message: "This database has no rows.",
+                ctaHref: bootstrap.notionUrl ?? buildDatabaseUrl(bootstrap.databaseId),
+                ctaLabel: "Open in Notion",
+              }
+            : {
+                message: "No results match your filters.",
+              }
+        }
       />
     </main>
   );
+}
+
+function readContextSummary(result: unknown): string | null {
+  if (!result || typeof result !== "object") {
+    return null;
+  }
+
+  const structuredContent =
+    "structuredContent" in result &&
+    result.structuredContent &&
+    typeof result.structuredContent === "object"
+      ? result.structuredContent
+      : null;
+
+  if (
+    structuredContent &&
+    "contextSummary" in structuredContent &&
+    typeof structuredContent.contextSummary === "string"
+  ) {
+    return structuredContent.contextSummary;
+  }
+
+  const content =
+    "content" in result && Array.isArray(result.content) ? result.content : null;
+  const firstContent = content?.[0];
+
+  return firstContent &&
+    typeof firstContent === "object" &&
+    "type" in firstContent &&
+    firstContent.type === "text" &&
+    "text" in firstContent &&
+    typeof firstContent.text === "string"
+    ? firstContent.text
+    : null;
+}
+
+function buildDatabaseUrl(databaseId?: string): string {
+  if (!databaseId) {
+    return "https://www.notion.so";
+  }
+
+  return `https://www.notion.so/${databaseId.replaceAll("-", "")}`;
 }

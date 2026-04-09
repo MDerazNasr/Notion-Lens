@@ -9,10 +9,12 @@ export type SortState = {
 
 export type UiBootstrapData = {
   databaseId?: string;
+  notionUrl?: string;
   rows: DatabaseRow[];
   schema: PropertySchema[];
   isLoading?: boolean;
   maxRows?: number;
+  truncated?: boolean;
 };
 
 export type EditingCell = {
@@ -42,6 +44,7 @@ export type TableState = {
       propertyName: string;
       previousValue: DatabaseRow["properties"][string];
       nextValue: DatabaseRow["properties"][string];
+      viewRowCount: number;
     }) => Promise<void>,
   ) => Promise<void>;
 };

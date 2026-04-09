@@ -47,10 +47,39 @@ describe("Table", () => {
         onStartEditing={vi.fn()}
         onCancelEditing={vi.fn()}
         onCommitEdit={vi.fn().mockResolvedValue(undefined)}
+        emptyState={{
+          message: "No results match your filters.",
+        }}
       />,
     );
 
     expect(screen.getByText("No results match your filters.")).toBeTruthy();
+  });
+
+  it("renders the empty database link", () => {
+    render(
+      <Table
+        rows={[]}
+        schema={schema}
+        sort={null}
+        editingCell={null}
+        savedRowId={null}
+        errorCell={null}
+        onToggleSort={vi.fn()}
+        onStartEditing={vi.fn()}
+        onCancelEditing={vi.fn()}
+        onCommitEdit={vi.fn().mockResolvedValue(undefined)}
+        emptyState={{
+          message: "This database has no rows.",
+          ctaHref: "https://www.notion.so/db123",
+          ctaLabel: "Open in Notion",
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Open in Notion" }).getAttribute("href"),
+    ).toBe("https://www.notion.so/db123");
   });
 
   it("renders the loading state", () => {
@@ -67,6 +96,9 @@ describe("Table", () => {
         onCancelEditing={vi.fn()}
         onCommitEdit={vi.fn().mockResolvedValue(undefined)}
         isLoading
+        emptyState={{
+          message: "No results match your filters.",
+        }}
       />,
     );
 
@@ -86,6 +118,9 @@ describe("Table", () => {
         onStartEditing={vi.fn()}
         onCancelEditing={vi.fn()}
         onCommitEdit={vi.fn().mockResolvedValue(undefined)}
+        emptyState={{
+          message: "No results match your filters.",
+        }}
       />,
     );
 
