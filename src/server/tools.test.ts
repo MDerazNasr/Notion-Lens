@@ -9,7 +9,11 @@ import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createServer } from "./index.js";
-import { loadUiHtml, renderMarkdownTable } from "./tools.js";
+import {
+  loadUiHtml,
+  NOTION_API_ORIGIN,
+  renderMarkdownTable,
+} from "./handlers.js";
 
 const tempDirs: string[] = [];
 
@@ -50,7 +54,9 @@ describe("loadUiHtml", () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), "notion-lens-"));
     tempDirs.push(dir);
 
-    await expect(loadUiHtml(dir)).rejects.toThrow(/ui\.html/);
+    await expect(loadUiHtml(dir)).rejects.toThrow(
+      /Failed to load dist\/ui\.html/,
+    );
   });
 });
 
@@ -73,6 +79,7 @@ describe("createServer", () => {
 
     expect(showDatabaseTool).toBeDefined();
     expect(showDatabaseTool?._meta?.["ui/resourceUri"]).toBe("ui://notion-lens/table");
+    expect(tools.tools.some((tool) => tool.name === "update_row")).toBe(true);
 
     const result = (await client.callTool({
       name: "show_database",
@@ -108,8 +115,14 @@ describe("createServer", () => {
     const tableResource = resources.resources.find(
       (resource) => resource.uri === "ui://notion-lens/table",
     );
+    const resourceMeta = tableResource?._meta as
+      | { ui?: { csp?: { connectDomains?: string[] } } }
+      | undefined;
 
     expect(tableResource).toBeDefined();
+    expect(resourceMeta?.ui?.csp?.connectDomains).toEqual([
+      NOTION_API_ORIGIN,
+    ]);
 
     const result = await client.readResource({
       uri: "ui://notion-lens/table",
@@ -119,6 +132,38 @@ describe("createServer", () => {
     expect(firstContent?.mimeType).toBe("text/html;profile=mcp-app");
     expect(firstContent && "text" in firstContent ? firstContent.text : "").toContain(
       "Notion Lens table shell",
+    );
+
+    await Promise.all([client.close(), server.close()]);
+  });
+
+  it("returns a placeholder success response for update_row", async () => {
+    const server = createServer();
+    const client = new Client({
+      name: "notion-lens-test-client",
+      version: "1.0.0",
+    });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+
+    await Promise.all([
+      server.connect(serverTransport),
+      client.connect(clientTransport),
+    ]);
+
+    const result = (await client.callTool({
+      name: "update_row",
+      arguments: {
+        database_id: "tasks_db",
+        row_id: "row_123",
+        property_id: "status",
+        value: "Done",
+      },
+    }, CompatibilityCallToolResultSchema)) as CallToolResult;
+    const firstContent = result.content[0];
+
+    expect(firstContent?.type).toBe("text");
+    expect(firstContent?.type === "text" ? firstContent.text : "").toContain(
+      "Queued update for row `row_123` property `status` in database `tasks_db`.",
     );
 
     await Promise.all([client.close(), server.close()]);
