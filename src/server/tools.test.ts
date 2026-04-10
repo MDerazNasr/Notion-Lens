@@ -26,6 +26,10 @@ afterEach(async () => {
       notionClient: {
         queryDatabase: async () => [],
         fetchSchema: async () => [],
+        fetchDatabaseMeta: async () => ({
+          title: "Roadmap",
+          iconEmoji: "📝",
+        }),
         updatePageProperties: async () => ({ id: "page_1" } as never),
       },
       schemaAnalyser: {
@@ -94,6 +98,10 @@ describe("createServer", () => {
               raw: {} as never,
             },
           ],
+          fetchDatabaseMeta: async () => ({
+            title: "Tasks",
+            iconEmoji: "🗂️",
+          }),
           fetchSchema: async () => [],
           updatePageProperties: async () => ({ id: "page_1" } as never),
         },
@@ -156,6 +164,10 @@ describe("createServer", () => {
               raw: {} as never,
             },
           ],
+          fetchDatabaseMeta: async () => ({
+            title: "Tasks",
+            iconEmoji: "🗂️",
+          }),
           fetchSchema: async () => [
             {
               id: "title",
@@ -218,6 +230,10 @@ describe("createServer", () => {
         notionClient: {
           queryDatabase: async () => [],
           fetchSchema: async () => [],
+          fetchDatabaseMeta: async () => ({
+            title: "Tasks",
+            iconEmoji: "🗂️",
+          }),
           updatePageProperties: async () => ({ id: "page_1" } as never),
         },
         schemaAnalyser: {
@@ -226,6 +242,8 @@ describe("createServer", () => {
       },
       bootstrap: {
         databaseId: "tasks_db",
+        databaseTitle: "Tasks",
+        iconEmoji: "🗂️",
         notionUrl: "https://www.notion.so/tasksdb",
         rows: [
           {

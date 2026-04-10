@@ -3,6 +3,8 @@ import ReactDOM from "react-dom/client";
 import { App } from "./App.js";
 import { ErrorBoundary } from "./components/ErrorBoundary.js";
 import "./styles/tokens.css";
+import "./styles/layout.css";
+import "./styles/header.css";
 import "./styles/table.css";
 import "./styles/chips.css";
 import "./styles/editors.css";
@@ -33,6 +35,8 @@ ReactDOM.createRoot(rootElement).render(
 function createFallbackBootstrap(): UiBootstrapData {
   return {
     databaseId: "demo-database",
+    databaseTitle: "Roadmap",
+    iconEmoji: "📝",
     notionUrl: "https://www.notion.so/demodatabase",
     schema: [
       {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { PropertySchema } from "../../../src/types/index.js";
+import { PropertyIcon } from "./PropertyIcon.js";
 
 type FilterBarProps = {
   schema: PropertySchema[];
@@ -44,6 +45,10 @@ export function FilterBar({
 
   return (
     <div className="filter-bar" ref={containerRef}>
+      <span className="filter-bar__label">
+        <PropertyIcon type="filter" />
+        Filter
+      </span>
       {filterableSchema.map((property) => {
         const activeValues = filters[property.name] ?? [];
         const isOpen = openPropertyName === property.name;
@@ -60,10 +65,13 @@ export function FilterBar({
                 )
               }
             >
-              <span>{property.name}</span>
+              <span className="filter-chip__label">
+                <PropertyIcon type={property.type} />
+                {property.name}
+              </span>
               {activeValues.length > 0 ? (
                 <span className="filter-chip__value">
-                  {`: ${activeValues.join(", ")}`}
+                  {activeValues.join(", ")}
                 </span>
               ) : null}
               {activeValues.length > 0 ? (
@@ -105,7 +113,7 @@ export function FilterBar({
                       }}
                     >
                       <span className="filter-dropdown__check">{selected ? "✓" : ""}</span>
-                      {property.type === "status" ? (
+                      {property.type === "status" || property.type === "select" ? (
                         <span
                           className="filter-dropdown__dot"
                           style={{ backgroundColor: option.color }}

@@ -42,6 +42,9 @@ export function useTableState(initialRows: DatabaseRow[]): TableState {
         return nextFilters;
       });
     },
+    clearAllFilters() {
+      setFilters({});
+    },
     startEditing(rowId: string, propertyName: string) {
       setEditingCell({ rowId, propertyName });
     },

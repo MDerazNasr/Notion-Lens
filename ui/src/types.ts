@@ -9,6 +9,8 @@ export type SortState = {
 
 export type UiBootstrapData = {
   databaseId?: string;
+  databaseTitle?: string;
+  iconEmoji?: string | null;
   notionUrl?: string;
   rows: DatabaseRow[];
   schema: PropertySchema[];
@@ -33,6 +35,7 @@ export type TableState = {
   setSort: (propertyName: string) => void;
   setFilter: (propertyName: string, values: string[]) => void;
   clearFilter: (propertyName: string) => void;
+  clearAllFilters: () => void;
   startEditing: (rowId: string, propertyName: string) => void;
   cancelEditing: () => void;
   commitEdit: (

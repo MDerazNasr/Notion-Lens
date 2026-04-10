@@ -53,6 +53,11 @@ type NotionClientOptions = {
   sleep?: (ms: number) => Promise<void>;
 };
 
+export type DatabaseMeta = {
+  title: string;
+  iconEmoji: string | null;
+};
+
 export class NotionClient {
   private readonly notion: NotionSdk;
   private readonly maxRows: number;
@@ -127,6 +132,23 @@ export class NotionClient {
     }
 
     return mapDataSourceToPropertySchemas(response);
+  }
+
+  async fetchDatabaseMeta(databaseId: string): Promise<DatabaseMeta> {
+    const response = await this.withRateLimitRetry(() =>
+      this.notion.databases.retrieve({
+        database_id: databaseId,
+      }),
+    );
+
+    if (!isFullDatabase(response)) {
+      throw new Error(`Database \`${databaseId}\` did not return full data source metadata.`);
+    }
+
+    return {
+      title: response.title.map((segment) => segment.plain_text).join("") || "Untitled database",
+      iconEmoji: response.icon?.type === "emoji" ? response.icon.emoji : null,
+    };
   }
 
   async updatePageProperties(

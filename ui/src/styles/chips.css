@@ -1,9 +1,18 @@
 .filter-bar {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 0;
-  margin-bottom: 4px;
+  padding: 4px 0 10px;
+}
+
+.filter-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .filter-chip-wrap {
@@ -13,29 +22,43 @@
 .filter-chip {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 10px;
-  background: var(--surface);
-  color: var(--text-primary);
+  gap: 6px;
+  min-height: 28px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: var(--surface-muted);
+  color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 400;
+  font-weight: 500;
   cursor: pointer;
 }
 
+.filter-chip:hover {
+  background: var(--surface-hover);
+}
+
 .filter-chip--active {
-  border-color: var(--notion-blue);
-  background: var(--notion-blue-light);
-  color: var(--notion-blue);
+  border-color: var(--border-strong);
+  background: var(--surface);
+  color: var(--text-primary);
+}
+
+.filter-chip__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .filter-chip__value {
-  color: inherit;
+  color: var(--text-muted);
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .filter-chip__clear {
-  color: inherit;
+  color: var(--text-muted);
   line-height: 1;
 }
 
@@ -43,11 +66,12 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 180px;
+  min-width: 220px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 10px;
+  box-shadow: var(--shadow-menu);
   z-index: 100;
 }
 
@@ -57,10 +81,11 @@
   align-items: center;
   gap: 8px;
   border: 0;
+  border-radius: 8px;
   background: var(--surface);
   color: var(--text-primary);
-  padding: 8px 10px;
-  font-size: 14px;
+  padding: 7px 8px;
+  font-size: 13px;
   font-weight: 400;
   text-align: left;
   cursor: pointer;
@@ -78,8 +103,8 @@
 }
 
 .filter-dropdown__dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 999px;
-  flex: 0 0 10px;
+  flex: 0 0 8px;
 }

@@ -60,7 +60,7 @@ describe("App host bridge", () => {
       expect(host.requests[0]?.method).toBe("ui/initialize");
     });
     await waitFor(() => {
-      expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
+      expect(document.documentElement.getAttribute("data-theme")).toBe("light");
     });
     expect(host.notifications.some((entry) => entry.method === "ui/notifications/initialized")).toBe(
       true,

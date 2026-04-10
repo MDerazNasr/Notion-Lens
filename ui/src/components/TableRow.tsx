@@ -37,7 +37,11 @@ export function TableRow({
 
   return (
     <tr className={rowClassName}>
-      <td className="table-cell table-cell--title">{row.title}</td>
+      <td className="table-cell table-cell--sticky table-cell--title">
+        <a className="table-title-link" href={row.url} rel="noreferrer" target="_blank">
+          {row.title}
+        </a>
+      </td>
       {visibleSchema.map((property) => {
         const isEditing =
           editingCell?.rowId === row.id && editingCell.propertyName === property.name;
@@ -45,10 +49,10 @@ export function TableRow({
           errorCell?.rowId === row.id && errorCell.propertyName === property.name;
         const editable = isEditableProperty(property.type);
         const cellClassName = hasError
-          ? "table-cell table-cell--error"
+          ? `table-cell table-cell--${getCellClassName(property.type)} table-cell--error`
           : editable
-            ? "table-cell table-cell--editable"
-            : "table-cell table-cell--readonly";
+            ? `table-cell table-cell--${getCellClassName(property.type)} table-cell--editable`
+            : `table-cell table-cell--${getCellClassName(property.type)} table-cell--readonly`;
 
         return (
           <td
@@ -68,13 +72,29 @@ export function TableRow({
                 onCommit={(nextValue) => onCommitEdit(row.id, property.name, nextValue)}
               />
             ) : (
-              formatCellValue(row.properties[property.name])
+              renderCellValue(property, row.properties[property.name])
             )}
           </td>
         );
       })}
     </tr>
   );
+}
+
+function getCellClassName(type: PropertySchema["type"]) {
+  if (type === "title" || type === "rich_text" || type === "url") {
+    return "text";
+  }
+
+  if (type === "multi_select" || type === "select" || type === "status") {
+    return "tag";
+  }
+
+  if (type === "number" || type === "date") {
+    return "compact";
+  }
+
+  return "default";
 }
 
 function CellEditor({
@@ -136,11 +156,38 @@ function CellEditor({
         />
       );
     default:
-      return formatCellValue(value);
+      return renderCellValue(property, value);
   }
 }
 
-function formatCellValue(value: DatabaseRow["properties"][string]) {
+function renderCellValue(
+  property: PropertySchema,
+  value: DatabaseRow["properties"][string],
+) {
+  if ((property.type === "select" || property.type === "status") && typeof value === "string") {
+    return <span className={getPillClassName(value)}>{value}</span>;
+  }
+
+  if (property.type === "multi_select" && Array.isArray(value)) {
+    return (
+      <span className="table-tag-list">
+        {value.map((entry) => (
+          <span className="table-tag" key={entry}>
+            {entry}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
+  if (property.type === "url" && typeof value === "string" && value !== "") {
+    return (
+      <a className="table-url-link" href={value} rel="noreferrer" target="_blank">
+        {trimUrl(value)}
+      </a>
+    );
+  }
+
   if (typeof value === "string" || typeof value === "number") {
     return String(value);
   }
@@ -174,6 +221,26 @@ function formatCellValue(value: DatabaseRow["properties"][string]) {
   }
 
   return "";
+}
+
+function getPillClassName(value: string) {
+  if (value === "Done" || value === "Completed" || value === "Easy") {
+    return "status-pill status-pill--done";
+  }
+
+  if (value === "In Progress" || value === "Medium") {
+    return "status-pill status-pill--progress";
+  }
+
+  if (value === "Hard" || value === "Need Review") {
+    return "status-pill status-pill--alert";
+  }
+
+  return "status-pill status-pill--none";
+}
+
+function trimUrl(value: string) {
+  return value.replace(/^https?:\/\//, "").replace(/\/$/, "");
 }
 
 function isEditableProperty(propertyType: PropertySchema["type"]) {

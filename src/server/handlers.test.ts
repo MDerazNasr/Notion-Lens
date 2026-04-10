@@ -12,6 +12,7 @@ afterEach(() => {
       notionClient: {
         queryDatabase: vi.fn(),
         fetchSchema: vi.fn(),
+        fetchDatabaseMeta: vi.fn(),
         updatePageProperties: vi.fn(),
       },
       schemaAnalyser: {
@@ -40,6 +41,10 @@ describe("handlers", () => {
               raw: {} as never,
             },
           ]),
+          fetchDatabaseMeta: vi.fn().mockResolvedValue({
+            title: "Problem Tracker",
+            iconEmoji: "🪲",
+          }),
           fetchSchema: vi.fn().mockResolvedValue([
             {
               id: "title",
@@ -92,6 +97,7 @@ describe("handlers", () => {
         notionClient: {
           queryDatabase: vi.fn(),
           fetchSchema: vi.fn(),
+          fetchDatabaseMeta: vi.fn(),
           updatePageProperties,
         },
         schemaAnalyser: {
@@ -100,6 +106,8 @@ describe("handlers", () => {
       },
       bootstrap: {
         databaseId: "db_123",
+        databaseTitle: "Problem Tracker",
+        iconEmoji: "🪲",
         notionUrl: "https://www.notion.so/db123",
         rows: [
           {

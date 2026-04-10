@@ -26,6 +26,8 @@ type UpdateRowArgs = {
 
 type UiBootstrapData = {
   databaseId: string;
+  databaseTitle: string;
+  iconEmoji: string | null;
   notionUrl: string;
   rows: DatabaseRow[];
   schema: PropertySchema[];
@@ -34,7 +36,10 @@ type UiBootstrapData = {
 };
 
 type AppServices = {
-  notionClient: Pick<NotionClient, "queryDatabase" | "fetchSchema" | "updatePageProperties">;
+  notionClient: Pick<
+    NotionClient,
+    "queryDatabase" | "fetchSchema" | "fetchDatabaseMeta" | "updatePageProperties"
+  >;
   schemaAnalyser: Pick<SchemaAnalyser, "analyse">;
 };
 
@@ -107,10 +112,13 @@ export async function handleShowDatabase(args: ShowDatabaseArgs) {
     args.filter as FilterParam | undefined,
   );
   const schema = await services.notionClient.fetchSchema(args.database_id);
+  const databaseMeta = await services.notionClient.fetchDatabaseMeta(args.database_id);
   const editorConfigs = await services.schemaAnalyser.analyse(args.database_id, schema);
 
   appState.bootstrap = {
     databaseId: args.database_id,
+    databaseTitle: databaseMeta.title,
+    iconEmoji: databaseMeta.iconEmoji,
     notionUrl: buildDatabaseUrl(args.database_id),
     rows,
     schema,
@@ -211,6 +219,8 @@ export async function readTableResource() {
   const bootstrapScript = `<script>window.__NOTION_LENS_BOOTSTRAP__=${JSON.stringify(
     appState.bootstrap ?? {
       databaseId: "demo-database",
+      databaseTitle: "Roadmap",
+      iconEmoji: "📝",
       notionUrl: buildDatabaseUrl("demo-database"),
       rows: buildFallbackRows(),
       schema: buildFallbackSchema(),

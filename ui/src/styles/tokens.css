@@ -1,52 +1,40 @@
 :root {
   --surface: #ffffff;
-  --surface-hover: #f7f6f5;
-  --surface-active: #eeeeec;
-  --surface-muted: #f7f6f5;
-  --border: #e3e2e0;
+  --surface-hover: #f7f7f5;
+  --surface-active: #efefec;
+  --surface-muted: #fbfbfa;
+  --border: #ebeae8;
+  --border-strong: #deddd8;
   --text-primary: #37352f;
+  --text-secondary: #6f6e69;
   --text-muted: #9b9a97;
   --notion-blue: #2383e2;
   --notion-blue-light: #e8f3fd;
-  --status-done-bg: #d3f5e3;
-  --status-done-text: #1f7a4a;
+  --shadow-menu: 0 8px 24px rgba(15, 15, 15, 0.08);
+  --status-done-bg: #dbeddb;
+  --status-done-text: #548164;
   --status-progress-bg: #fdecc8;
-  --status-progress-text: #977422;
-  --status-none-bg: #f1f1ef;
-  --status-none-text: #787774;
+  --status-progress-text: #ad7b2f;
+  --status-alert-bg: #ffe2dd;
+  --status-alert-text: #c4554d;
+  --status-none-bg: #e9e9e7;
+  --status-none-text: #5f5e5b;
   --save-flash: #f0fdf4;
   --error-flash: #fef2f2;
   --warning-bg: #fff8e1;
   --warning-text: #8a5d00;
   color-scheme: light;
-  font-family: Inter, system-ui, sans-serif;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Helvetica, "Apple Color Emoji", Arial, sans-serif;
 }
 
 body {
   margin: 0;
   background: var(--surface);
   color: var(--text-primary);
-  font-family: Inter, system-ui, sans-serif;
+  font-family: inherit;
 }
 
 #app {
   width: 100%;
-}
-
-[data-theme="dark"] {
-  --surface: #1f1f1f;
-  --surface-hover: #252525;
-  --surface-active: #2d2d2d;
-  --surface-muted: #232323;
-  --border: #2d2d2d;
-  --text-primary: #cfcfcf;
-  --text-muted: #787774;
-  --status-done-bg: #1a3d2b;
-  --status-progress-bg: #3d2e0a;
-  --status-none-bg: #2a2a28;
-  --save-flash: #12261b;
-  --error-flash: #34191c;
-  --warning-bg: #33260f;
-  --warning-text: #f5d27a;
-  color-scheme: dark;
 }

@@ -1,5 +1,6 @@
 import type { DatabaseRow, PropertySchema } from "../../../src/types/index.js";
 import type { EditingCell, SortState } from "../types.js";
+import { PropertyIcon } from "./PropertyIcon.js";
 import { SortHeader } from "./SortHeader.js";
 import { TableRow } from "./TableRow.js";
 
@@ -83,16 +84,21 @@ export function Table({
       <table className="table-grid">
         <thead>
           <tr>
-            <th>
+            <th className="table-column table-column--sticky table-column--title">
               <SortHeader
+                icon={<PropertyIcon type="title" />}
                 label="Name"
                 sort={sort?.propertyName === "Name" ? sort : null}
                 onToggle={() => onToggleSort("Name")}
               />
             </th>
             {visibleSchema.map((property) => (
-              <th key={property.id}>
+              <th
+                className={`table-column table-column--${getColumnClassName(property.type)}`}
+                key={property.id}
+              >
                 <SortHeader
+                  icon={<PropertyIcon type={property.type} />}
                   label={property.name}
                   sort={sort?.propertyName === property.name ? sort : null}
                   onToggle={() => onToggleSort(property.name)}
@@ -119,4 +125,20 @@ export function Table({
       </table>
     </div>
   );
+}
+
+function getColumnClassName(type: PropertySchema["type"]) {
+  if (type === "title" || type === "rich_text" || type === "url") {
+    return "text";
+  }
+
+  if (type === "multi_select" || type === "select" || type === "status") {
+    return "tag";
+  }
+
+  if (type === "number" || type === "date") {
+    return "compact";
+  }
+
+  return "default";
 }
